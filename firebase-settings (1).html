@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตั้งค่า Firebase</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#f5423a; --blue:#3b49a9; --grey:#bbbbbb; --line:#c8c8c8;
+    --ink:#222; --head-bg:#e9efff; --head-line:#3b49a9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:20px 12px 60px;font-family:'Sarabun','Noto Sans Thai',Tahoma,sans-serif;font-size:15px;color:var(--ink);background:#fff}
+  .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:12px}
+  .bar{background:var(--red);color:#fff;font-weight:700;text-align:center;padding:9px 12px;border-radius:8px;margin-bottom:14px}
+  .hint{font-size:14px;margin:0 0 14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{font-size:12.5px}
+  input,select{font:inherit;font-size:14px;height:34px;padding:0 8px;border:1px solid #aaa;border-radius:6px;background:#fff;color:var(--ink)}
+  select{height:36px;border-radius:8px}
+  .w-key{width:170px}.w-auth{width:170px}.w-proj{width:170px}.w-app{width:170px}.w-sw{width:170px}
+  .w-mail{width:261px}.w-pass{width:261px}
+  .btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:0 24px;height:38px;cursor:pointer;color:#fff;background:var(--blue);white-space:nowrap}
+  .btn.grey{background:var(--grey);color:#222}
+  .btn.wide{width:261px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8fa0ff;outline-offset:2px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .status{font-size:14px;line-height:1.4;margin-top:4px}
+  .status.err{color:#c62828}
+  table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}
+  td,th{padding:6px 8px}
+  thead th{background:var(--head-bg);border-bottom:1px solid var(--head-line);font-weight:400}
+  .grow{flex:1}
+  .w-lname{width:220px}.w-lurl{flex:1;min-width:260px}
+  .report{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+  .report-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--head-bg);border-bottom:1px solid var(--head-line);font-weight:600}
+  .report-head .btn{height:30px;padding:0 16px;font-size:13px}
+  .report iframe{display:block;width:100%;height:600px;border:0}
+  .empty{font-size:14px;color:#666;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ตารางบทบาท -->
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <tbody>
+        <tr style="background:var(--head-bg);border-bottom:1px solid var(--head-line)">
+          <td>admin</td><td>ผู้ดูแล</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Firebase -->
+  <section class="card">
+    <div class="bar">เชื่อมต่อฐานข้อมูล Firebase (Firestore)</div>
+    <p class="hint">คัดลอกค่าจาก Firebase Console › Project settings › Your apps (Web app) ใช้งานได้เมื่อวางไฟล์บนเว็บเซิร์ฟเวอร์ของคุณเอง (ไม่ทำงานในหน้า preview ของ claude.ai)</p>
+
+    <div class="row">
+      <div class="field"><label for="apiKey">apiKey</label><input id="apiKey" class="w-key" autocomplete="off"></div>
+      <div class="field"><label for="authDomain">authDomain</label><input id="authDomain" class="w-auth" autocomplete="off"></div>
+      <div class="field"><label for="projectId">projectId</label><input id="projectId" class="w-proj" autocomplete="off"></div>
+      <div class="field"><label for="appId">appId</label><input id="appId" class="w-app" autocomplete="off"></div>
+      <div class="field"><label for="enabled">เปิดใช้งาน</label>
+        <select id="enabled" class="w-sw"><option value="1">เปิด</option><option value="0">ปิด</option></select>
+      </div>
+      <button class="btn" id="saveBtn" type="button">บันทึกและเชื่อมต่อ</button>
+    </div>
+
+    <div class="row">
+      <div class="field"><label for="email">อีเมลบัญชี Firebase</label><input id="email" type="email" class="w-mail" autocomplete="username"></div>
+      <div class="field"><label for="password">รหัสผ่าน</label><input id="password" type="password" class="w-pass" autocomplete="current-password"></div>
+      <button class="btn wide" id="loginBtn" type="button">เข้าสู่ระบบ Firebase</button>
+      <button class="btn grey wide" id="logoutBtn" type="button">ออกจาก Firebase</button>
+    </div>
+
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn" id="pushBtn" type="button">ส่งข้อมูลขึ้น Firestore</button>
+      <button class="btn grey" id="pullBtn" type="button">ดึงข้อมูลจาก Firestore</button>
+    </div>
+
+    <div class="status" id="status">ยังไม่ได้เชื่อมต่อ</div>
+    <div class="status" id="status2"></div>
+  </section>
+
+  <!-- Looker Studio -->
+  <section class="card">
+    <div class="bar">แนบรายงาน Looker Studio</div>
+    <p class="hint">วางลิงก์รายงาน (หรือโค้ด iframe จาก ไฟล์ › ฝังรายงาน) แล้วกด "แนบรายงาน" ต้องเปิดสิทธิ์แชร์ และเปิด "เปิดใช้การฝัง" ในรายงานก่อน</p>
+    <div class="row">
+      <div class="field"><label for="lName">ชื่อรายงาน</label><input id="lName" class="w-lname" autocomplete="off"></div>
+      <div class="field w-lurl"><label for="lUrl">ลิงก์รายงานหรือโค้ด iframe</label><input id="lUrl" style="width:100%" autocomplete="off" placeholder="https://lookerstudio.google.com/reporting/..."></div>
+      <button class="btn" id="lAddBtn" type="button">แนบรายงาน</button>
+    </div>
+    <div class="status" id="lStatus"></div>
+    <div id="lList"><p class="empty">ยังไม่มีรายงานที่แนบ</p></div>
+  </section>
+
+  <!-- สำรอง -->
+  <section class="card">
+    <div class="bar">สำรอง / นำเข้า / ล้างข้อมูล</div>
+    <p class="hint">ข้อมูลถูกเก็บในเบราว์เซอร์เครื่องนี้ ควรส่งออกเก็บเป็นไฟล์เป็นระยะ</p>
+    <div class="row" style="margin-bottom:0">
+      <button class="btn" id="exportBtn" type="button">ส่งออกไฟล์สำรอง</button>
+      <button class="btn grey" id="importBtn" type="button">นำเข้าไฟล์สำรอง</button>
+      <button class="btn grey" id="clearBtn" type="button">ล้างข้อมูลทั้งหมด</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var CFG_KEY = 'fb_config';
+  var DATA_KEY = 'app_data';           // ข้อมูลของแอปที่เก็บในเบราว์เซอร์
+  var $ = function(id){ return document.getElementById(id); };
+  var app = null, auth = null, db = null;
+
+  function setStatus(msg, err){ var s=$('status'); s.textContent=msg; s.className='status'+(err?' err':''); }
+  function setStatus2(msg){ $('status2').textContent = msg || ''; }
+
+  function loadCfg(){
+    try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch(e){ return {}; }
+  }
+  function readForm(){
+    return {
+      apiKey: $('apiKey').value.trim(), authDomain: $('authDomain').value.trim(),
+      projectId: $('projectId').value.trim(), appId: $('appId').value.trim(),
+      enabled: $('enabled').value, email: $('email').value.trim()
+    };
+  }
+  function fillForm(c){
+    ['apiKey','authDomain','projectId','appId','email'].forEach(function(k){ if(c[k]) $(k).value = c[k]; });
+    if(c.enabled) $('enabled').value = c.enabled;
+  }
+
+  function getLocalData(){
+    try { return JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch(e){ return {}; }
+  }
+
+  function connect(){
+    var c = readForm();
+    localStorage.setItem(CFG_KEY, JSON.stringify(c));
+    if (c.enabled !== '1'){ setStatus('ปิดการเชื่อมต่อ Firebase อยู่'); setStatus2(''); return; }
+    if (!c.apiKey || !c.projectId || !c.appId){ setStatus('กรอก apiKey, projectId และ appId ให้ครบ', true); return; }
+    if (typeof firebase === 'undefined'){ setStatus('โหลด Firebase SDK ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต', true); return; }
+    try{
+      if (firebase.apps.length){ firebase.app().delete(); }
+    }catch(e){}
+    try{
+      app = firebase.initializeApp({apiKey:c.apiKey, authDomain:c.authDomain, projectId:c.projectId, appId:c.appId});
+      auth = firebase.auth(app); db = firebase.firestore(app);
+      auth.onAuthStateChanged(function(u){
+        if (u){ setStatus('เชื่อมต่อแล้ว: ' + u.email); checkRemote(); }
+        else { setStatus('เชื่อมต่อโปรเจกต์แล้ว ยังไม่ได้เข้าสู่ระบบ'); setStatus2(''); }
+      });
+    }catch(e){ setStatus('เชื่อมต่อไม่สำเร็จ: ' + e.message, true); }
+  }
+
+  function need(){
+    if (!auth){ setStatus('กด "บันทึกและเชื่อมต่อ" ก่อน', true); return false; }
+    if (!auth.currentUser){ setStatus('ยังไม่ได้เข้าสู่ระบบ Firebase', true); return false; }
+    return true;
+  }
+  function docRef(){ return db.collection('backups').doc(auth.currentUser.uid); }
+
+  function checkRemote(){
+    docRef().get().then(function(s){
+      setStatus2(s.exists ? 'มีข้อมูลบน Firestore (อัปเดตล่าสุด ' + (s.data().updatedAt || '-') + ')' : 'ยังไม่มีข้อมูลบน Firestore');
+    }).catch(function(e){ setStatus2('อ่าน Firestore ไม่ได้: ' + e.message); });
+  }
+
+  $('saveBtn').onclick = connect;
+
+  $('loginBtn').onclick = function(){
+    if (!auth){ connect(); }
+    if (!auth){ return; }
+    var email = $('email').value.trim(), pw = $('password').value;
+    if (!email || !pw){ setStatus('กรอกอีเมลและรหัสผ่าน', true); return; }
+    localStorage.setItem(CFG_KEY, JSON.stringify(readForm()));
+    auth.signInWithEmailAndPassword(email, pw).then(function(){ $('password').value=''; })
+      .catch(function(e){ setStatus('เข้าสู่ระบบไม่สำเร็จ: ' + e.code, true); });
+  };
+
+  $('logoutBtn').onclick = function(){
+    if (auth) auth.signOut().then(function(){ setStatus('ออกจากระบบแล้ว'); setStatus2(''); });
+  };
+
+  $('pushBtn').onclick = function(){
+    if (!need()) return;
+    var now = new Date().toLocaleString('th-TH');
+    docRef().set({ data: JSON.stringify(getLocalData()), updatedAt: now })
+      .then(function(){ setStatus2('ส่งข้อมูลขึ้น Firestore แล้ว (' + now + ')'); })
+      .catch(function(e){ setStatus2('ส่งข้อมูลไม่สำเร็จ: ' + e.message); });
+  };
+
+  $('pullBtn').onclick = function(){
+    if (!need()) return;
+    docRef().get().then(function(s){
+      if (!s.exists){ setStatus2('ยังไม่มีข้อมูลบน Firestore'); return; }
+      if (!confirm('ข้อมูลในเครื่องนี้จะถูกแทนที่ด้วยข้อมูลจาก Firestore ต้องการดำเนินการต่อหรือไม่?')) return;
+      localStorage.setItem(DATA_KEY, s.data().data);
+      setStatus2('ดึงข้อมูลจาก Firestore แล้ว');
+    }).catch(function(e){ setStatus2('ดึงข้อมูลไม่สำเร็จ: ' + e.message); });
+  };
+
+  /* สำรอง / นำเข้า / ล้าง */
+  $('exportBtn').onclick = function(){
+    var blob = new Blob([JSON.stringify(getLocalData(), null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+  $('importBtn').onclick = function(){ $('importFile').click(); };
+  $('importFile').onchange = function(e){
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var obj = JSON.parse(r.result);
+        if (!confirm('ข้อมูลในเครื่องนี้จะถูกแทนที่ด้วยไฟล์ที่เลือก ต้องการดำเนินการต่อหรือไม่?')) return;
+        localStorage.setItem(DATA_KEY, JSON.stringify(obj));
+        alert('นำเข้าข้อมูลเรียบร้อย');
+      }catch(err){ alert('ไฟล์ไม่ถูกต้อง: ต้องเป็นไฟล์ JSON'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  };
+  $('clearBtn').onclick = function(){
+    if (confirm('ล้างข้อมูลทั้งหมดในเบราว์เซอร์เครื่องนี้? การกระทำนี้ย้อนกลับไม่ได้')){
+      localStorage.removeItem(DATA_KEY); alert('ล้างข้อมูลแล้ว');
+    }
+  };
+
+  /* Looker Studio: เก็บใน app_data.looker เพื่อให้รวมในไฟล์สำรองและ Firestore */
+  function getReports(){ var d = getLocalData(); return Array.isArray(d.looker) ? d.looker : []; }
+  function saveReports(list){ var d = getLocalData(); d.looker = list; localStorage.setItem(DATA_KEY, JSON.stringify(d)); }
+
+  function toEmbedUrl(input){
+    var v = input.trim();
+    var m = v.match(/src=["']([^"']+)["']/i);   // กรณีวางโค้ด iframe
+    if (m) v = m[1];
+    if (!/^https:\/\/(lookerstudio|datastudio)\.google\.com\//.test(v)) return null;
+    v = v.replace('datastudio.google.com','lookerstudio.google.com');
+    v = v.replace(/\/(reporting\/)/, '/embed/$1').replace('/embed/embed/','/embed/');
+    return v.split('?')[0].replace(/\/(edit|view)$/, '');
+  }
+
+  function renderReports(){
+    var box = $('lList'), list = getReports();
+    box.innerHTML = '';
+    if (!list.length){ box.innerHTML = '<p class="empty">ยังไม่มีรายงานที่แนบ</p>'; return; }
+    list.forEach(function(r, i){
+      var wrap = document.createElement('div'); wrap.className = 'report';
+      var head = document.createElement('div'); head.className = 'report-head';
+      var t = document.createElement('span'); t.textContent = r.name;
+      var del = document.createElement('button'); del.className = 'btn grey'; del.type = 'button'; del.textContent = 'ลบ';
+      del.onclick = function(){
+        if (!confirm('ลบรายงาน "' + r.name + '" ?')) return;
+        var l = getReports(); l.splice(i,1); saveReports(l); renderReports();
+      };
+      head.appendChild(t); head.appendChild(del);
+      var fr = document.createElement('iframe');
+      fr.src = r.url; fr.loading = 'lazy'; fr.setAttribute('allowfullscreen','');
+      fr.setAttribute('sandbox','allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups');
+      fr.title = r.name;
+      wrap.appendChild(head); wrap.appendChild(fr); box.appendChild(wrap);
+    });
+  }
+
+  $('lAddBtn').onclick = function(){
+    var url = toEmbedUrl($('lUrl').value);
+    var s = $('lStatus');
+    if (!url){ s.textContent = 'ลิงก์ไม่ถูกต้อง ต้องเป็นลิงก์จาก lookerstudio.google.com'; s.className = 'status err'; return; }
+    var name = $('lName').value.trim() || 'รายงาน ' + (getReports().length + 1);
+    var l = getReports(); l.push({name:name, url:url}); saveReports(l);
+    $('lName').value = ''; $('lUrl').value = '';
+    s.textContent = 'แนบรายงานแล้ว'; s.className = 'status';
+    renderReports();
+  };
+  renderReports();
+
+  /* เริ่มต้น */
+  var saved = loadCfg(); fillForm(saved);
+  if (saved.enabled === '1' && saved.apiKey && saved.projectId && saved.appId) connect();
+})();
+</script>
+</body>
+</html>
