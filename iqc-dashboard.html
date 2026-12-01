@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard สรุปผล IQC</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{--red:#b71c1c;--red2:#f44336;--ink:#1f2937;--head:#3949ab;--row:#eef2ff;--teal:#0097a7;--kpi:#b2ebf2;--bg:#f4f5f7;--card:#fff;--line:#2563eb;--side:#bdbdbd;--sidetx:#222;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e5e7eb;--head:#4a5bc4;--row:#1e2440;--kpi:#12474f;--bg:#111318;--card:#1a1d26;--line:#3b5bdb;--side:#2a2e3a;--sidetx:#e5e7eb}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Noto Sans Thai","Tahoma",sans-serif;font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:14px;display:grid;gap:14px}
+header{background:var(--red);color:#fff;border-radius:999px;padding:14px 28px 14px 110px;text-align:center;position:relative}
+.logo{position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:104px;height:104px;border-radius:50%;background:#fff;border:3px solid #fff;display:grid;place-items:center}
+.logo span{width:88px;height:88px;border-radius:50%;background:#1b5e20;color:#fff;display:grid;place-items:center;font-size:11px;line-height:1.2;text-align:center;font-weight:600}
+@media(max-width:620px){header{border-radius:28px;padding:14px}.logo{display:none}}
+.pg{letter-spacing:12px}
+header h1{margin:0;font-size:clamp(17px,2.6vw,26px);line-height:1.3}
+header p{margin:2px 0 0;font-size:clamp(14px,2vw,19px);font-weight:600}
+.top{display:grid;grid-template-columns:230px 1fr;gap:14px}
+@media(max-width:820px){.top{grid-template-columns:1fr}}
+.filters{display:grid;gap:14px;align-content:start}
+.fbox{background:var(--side);color:var(--sidetx);border-radius:4px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.fbox h3{margin:0;background:var(--red);color:#fff;padding:9px 12px;font-size:16px}
+.fbox input[type=search]{width:calc(100% - 16px);margin:8px;padding:6px 8px;border:1px solid #888;border-radius:3px;font:inherit;background:var(--card);color:var(--ink)}
+.fbox label{display:flex;gap:8px;align-items:center;padding:7px 12px;cursor:pointer}
+.scroll{max-height:150px;overflow:auto}
+.main{display:grid;gap:14px}
+.row1{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}
+@media(max-width:820px){.row1{grid-template-columns:1fr}}
+.pie{background:var(--card);border-radius:6px;padding:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.pie h2{width:100%;margin:0;text-align:center;font-size:15px}
+.pie svg{width:190px;height:190px}
+.leg{display:grid;gap:5px;font-size:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-self:center}
+.kpi{text-align:center}
+.kpi h2{margin:0 0 8px;font-size:17px}
+.kpi div{background:var(--kpi);border-radius:4px;padding:8px}
+.kpi small{display:block;font-size:12px}
+.kpi b{font-size:28px;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1.5fr;gap:14px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.tbl{background:var(--card);border-radius:4px;overflow:hidden}
+.tbl h3{margin:0;background:var(--red2);color:#fff;text-align:center;padding:8px;font-size:15px}
+.tbl .sc{max-height:215px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th{background:var(--head);color:#fff;padding:7px 8px;position:sticky;top:0;font-weight:600}
+td{padding:7px 8px;text-align:center;background:var(--row);border-bottom:1px solid var(--line)}
+td:first-child{text-align:left}
+.foot{background:var(--teal);color:#fff;text-align:right;padding:8px 14px;font-size:12px}
+.matrix{background:var(--card);border-radius:4px;overflow:hidden}
+.matrix h2{margin:0;background:var(--red2);color:#fff;text-align:center;padding:9px;font-size:20px}
+.matrix .sc{overflow-x:auto}
+.matrix table{min-width:760px}
+.matrix td.n{text-align:left;background:var(--side);color:var(--sidetx)}
+.matrix td.low{background:#ffe0b2;color:#7a3b00;font-weight:600}
+.matrix td.mid{background:#fff3cd;color:#6b5500}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .matrix td.low{background:#5a3512;color:#ffd9a8}:root:not([data-theme="light"]) .matrix td.mid{background:#4a4210;color:#f5e8a3}}
+.empty{padding:18px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo" aria-hidden="true"><span>กระทรวง<br>สาธารณสุข<br>โรงพยาบาล<br>วังเจ้า</span></div><h1>Dashboard สรุปผลการควบคุมคุณภาพการตรวจวิเคราะห์ภายในห้องปฏิบัติการ (IQC)</h1><p>กลุ่มงานเทคนิคการแพทย์ โรงพยาบาลวังเจ้า จังหวัดตาก</p></header>
+
+<div class="top">
+<aside class="filters">
+<div class="fbox"><h3>ปี</h3><div id="years"></div></div>
+<div class="fbox"><h3>งาน</h3><input type="search" id="q" placeholder="พิมพ์เพื่อค้นหา" aria-label="ค้นหางาน"><div class="scroll" id="secs"></div></div>
+</aside>
+
+<main class="main">
+<div class="row1">
+<section class="pie"><h2>จำนวนรายการเปิดทำ IQC ตามกลุ่มงาน</h2><svg id="pie" viewBox="-1 -1 2 2" role="img" aria-label="สัดส่วนรายการ IQC ตามกลุ่มงาน"></svg><div class="leg" id="leg"></div></section>
+<div class="kpis">
+<div class="kpi"><h2>รายการเปิดทำ IQC</h2><div><small>จำนวน</small><b id="k1">158</b></div></div>
+<div class="kpi"><h2>รายการยังไม่เปิดทำ IQC</h2><div><small>จำนวน</small><b id="k2">31</b></div></div>
+</div>
+</div>
+<div class="row2">
+<section class="tbl"><h3>รายการที่ยังไม่เปิดทำ IQC</h3><div class="sc"><table><thead><tr><th>รายการทดสอบ</th></tr></thead><tbody id="nt"></tbody></table></div><div class="foot" id="nf"></div></section>
+<section class="tbl"><h3>รายการที่เปิดทำ IQC</h3><div class="sc"><table><thead><tr><th>รายการทดสอบ</th><th>เกณฑ์การควบคุมคุณภาพ</th><th>จำนวน Level</th></tr></thead><tbody id="ot"></tbody></table></div><div class="foot" id="of"></div></section>
+</div>
+</main>
+</div>
+
+<section class="matrix"><h2>ตารางแสดงการควบคุมคุณภาพการตรวจวิเคราะห์ภายในห้องปฏิบัติการ</h2><div class="sc"><table><thead><tr id="mh"></tr></thead><tbody id="mb"></tbody></table></div><div class="foot" id="mf"></div></section>
+</div>
+
+<script>
+const months=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const sections=[
+{n:"จุลชีววิทยา",o:6,c:"#26b8c6",cnt:9,v:[100,100,100,100,200,200,200,200,200,100,100,100]},
+{n:"ภูมิคุ้มกันวิทยา",o:10,c:"#b5c85a",cnt:19,v:[200,200,200,200,200,200,200,200,200,200,200,200]},
+{n:"ธนาคารเลือด",o:12,c:"#f0c52e",cnt:4,v:[200,200,200,200,200,200,200,200,200,100,100,100]},
+{n:"เกณฑ์การควบคุมคุณภาพ ≥ 80",o:14,c:"#8b8b8b",cnt:0,v:[190.14,185.05,189.27,193.24,193.57,193.89,194.22,194.84,197.92,97.22,94.84,96.73]},
+{n:"จุลทรรศนศาสตร์คลินิก",o:8,c:"#a97fe0",cnt:39,v:[200,200,200,200,200,200,200,200,200,100,100,100]},
+{n:"โลหิตวิทยา",o:4,c:"#f6a04d",cnt:39,v:[180.27,170.29,178.98,183.33,192.86,185.71,178.57,185.71,200,100,85.71,92.86]},
+{n:"เคมีคลินิก",o:2,c:"#4285f4",cnt:48,v:[168.18,150.6,166.67,182.19,168.56,177.65,186.74,183.33,187.5,83.33,83.33,87.5]}
+];
+const notOpen=["Dengue IgG/IgM","HBc Ab","HBe Ag","Urine paraquat","Leptospira IgG/IgM"];
+const open=[["Glucose","0.33% TEa or ±3SD",4],["ALT","0.33% TEa or ±3SD",4],["Creatinine","0.33% TEa or ±3SD",4],["Total bilirubin","0.33% TEa or ±3SD",4],["AST","0.33% TEa or ±3SD",4],["Troponin I","±2.5SD",6],["ALP","0.33% TEa or ±3SD",4]];
+const $=id=>document.getElementById(id);
+const state={years:{2568:true,2569:true},secs:new Set(sections.map(s=>s.n)),q:""};
+
+$("years").innerHTML=Object.keys(state.years).map(y=>`<label><input type="checkbox" data-y="${y}" checked>${y}</label>`).join("");
+$("secs").innerHTML=sections.map(s=>`<label data-n="${s.n}"><input type="checkbox" data-s="${s.n}" checked>${s.n}</label>`).join("");
+$("mh").innerHTML="<th>งาน</th><th>ลำดับ</th>"+months.map(m=>`<th>${m}</th>`).join("");
+$("nt").innerHTML=notOpen.map((t,i)=>`<tr><td>${i+1}. ${t}</td></tr>`).join("");
+$("nf").innerHTML='1 - 25 / 25 <span class="pg">‹ ›</span>';
+$("ot").innerHTML=open.map((r,i)=>`<tr><td>${i+1}. ${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+$("of").innerHTML='1 - 89 / 89 <span class="pg">‹ ›</span>';
+
+function pie(list){
+  const tot=list.reduce((a,s)=>a+s.cnt,0);
+  $("k1").textContent=tot;
+  let a=-Math.PI/2,h="";
+  list.filter(s=>s.cnt>0).forEach(s=>{
+    const f=s.cnt/tot,b=a+f*2*Math.PI,big=f>.5?1:0;
+    const p=f>=.999?`<circle r="1" fill="${s.c}"/>`:`<path d="M0 0 L${Math.cos(a)} ${Math.sin(a)} A1 1 0 ${big} 1 ${Math.cos(b)} ${Math.sin(b)}Z" fill="${s.c}" stroke="#fff" stroke-width=".01"/>`;
+    h+=p;
+    if(f>.07){const m=(a+b)/2;h+=`<text x="${Math.cos(m)*.62}" y="${Math.sin(m)*.62}" font-size=".1" text-anchor="middle" dominant-baseline="middle" fill="#111">${(f*100).toFixed(1)}%</text>`}
+    a=b;
+  });
+  $("pie").innerHTML=h;
+  $("leg").innerHTML=list.filter(s=>s.cnt>0).map(s=>`<div><i style="background:${s.c}"></i>${s.n}</div>`).join("");
+}
+function matrix(list){
+  if(!state.years[2569]){$("mb").innerHTML=`<tr><td class="empty" colspan="14">ยังไม่มีข้อมูลของปีที่เลือก — เลือกปี 2569 เพื่อดูตาราง</td></tr>`;$("mf").textContent="0 / 0";return}
+  $("mb").innerHTML=list.sort((x,y)=>y.o-x.o).map(s=>`<tr><td class="n">${s.n}</td><td>${s.o}</td>`+s.v.map(v=>`<td class="${v<90?"low":v<100?"mid":""}">${v.toFixed(2)}</td>`).join("")+"</tr>").join("");
+  $("mf").textContent=`1 - ${list.length} / ${list.length}`;
+}
+function render(){
+  const list=sections.filter(s=>state.secs.has(s.n));
+  pie(list.filter(s=>state.years[2569]));
+  matrix(list.slice());
+}
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.y){state.years[t.dataset.y]=t.checked}
+  if(t.dataset.s){t.checked?state.secs.add(t.dataset.s):state.secs.delete(t.dataset.s)}
+  render();
+});
+$("q").addEventListener("input",e=>{
+  const v=e.target.value.trim();
+  document.querySelectorAll("#secs label").forEach(l=>l.style.display=l.dataset.n.includes(v)?"":"none");
+});
+render();
+</script>
+</body>
+</html>
